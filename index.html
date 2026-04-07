@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GP Player — Reproductor Guitar Pro</title>
+  <meta name="description" content="Reproductor y visualizador de archivos Guitar Pro con partitura interactiva, control por pista y audio MIDI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       DROP OVERLAY  (pantalla inicial)
+  ══════════════════════════════════════════ -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <div class="drop-card">
+      <div class="drop-logo">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26 5C23 5 20 7 18 10L9 26C8 29 9 33 12 34C15 35 18 33 19.5 30.5L22 27H24C27 27 29.5 25 30 22.5L33 10C34 7.5 32 5 29 5H26Z" fill="url(#lg1)"/>
+          <circle cx="13.5" cy="30" r="3.5" fill="url(#lg2)"/>
+          <line x1="20" y1="17" x2="25" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="19" y1="21" x2="26" y2="21" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="lg1" x1="9" y1="5" x2="33" y2="34" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="10" y1="27" x2="17" y2="34" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f472b6"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="drop-brand">GP Player</h1>
+      <p class="drop-tagline">Reproductor Guitar Pro en el navegador</p>
+
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon-wrap">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+            <path d="M24 10V32M24 10L16 18M24 10L32 18" stroke="url(#ug1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 36H38" stroke="url(#ug1)" stroke-width="2.5" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="ug1" x1="10" y1="10" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="drop-hint">Arrastra un archivo aquí</p>
+        <p class="drop-formats">.gp · .gp3 · .gp4 · .gp5 · .gpx · .gp7</p>
+      </div>
+
+      <label class="btn-primary" for="fileInput" id="uploadBtn">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+        </svg>
+        Seleccionar archivo
+      </label>
+      <input type="file" id="fileInput" accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp7" style="display:none;" />
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       APP  (oculto hasta cargar archivo)
+  ══════════════════════════════════════════ -->
+  <div class="app" id="app" style="display:none;">
+
+    <!-- ── HEADER ────────────────────────────── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+            <path d="M15 3C13.5 3 12 4 11 5.5L6 14C5.5 15.5 6 18 8 18.5C10 19 11.5 17.5 12.5 16L14 13.5H15C17 13.5 18 12 18.5 10.5L20 5C20.5 3.5 19.5 2.5 18 2.5L15 3Z" fill="url(#bm1)"/>
+            <circle cx="9" cy="17" r="2" fill="url(#bm2)"/>
+            <defs>
+              <linearGradient id="bm1" x1="6" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/>
+              </linearGradient>
+              <linearGradient id="bm2" x1="7" y1="15" x2="11" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f472b6"/><stop offset="1" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="song-info">
+          <span class="song-title" id="songTitle">Sin título</span>
+          <span class="song-sep">·</span>
+          <span class="song-artist" id="songArtist"></span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- SoundFont loading badge (hidden by default) -->
+        <div class="sf-badge" id="sfBadge" style="display:none;">
+          <div class="sf-spinner"></div>
+          <span class="sf-label" id="sfLabel">Cargando audio…</span>
+        </div>
+        <button class="hbtn" id="btnTracks" title="Panel de pistas">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+          </svg>
+          Pistas
+        </button>
+        <label class="hbtn" for="fileInput" title="Abrir otro archivo">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+            <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1H8a3 3 0 00-3 3v1.5a1.5 1.5 0 01-3 0V6z" clip-rule="evenodd"/>
+            <path d="M6 12a2 2 0 012-2h8a2 2 0 012 2v2a2 2 0 01-2 2H2h2a2 2 0 002-2v-2z"/>
+          </svg>
+          Abrir
+        </label>
+
+
+        <!-- Vista: TAB / TabMixed / Score+Tab / Partitura -->
+        <div class="view-toggle" id="viewToggle">
+          <button class="vtbtn active" data-profile="3" title="Tablatura con todos los efectos (H, P, slides, bends...)">TAB</button>
+          <button class="vtbtn"        data-profile="4" title="Tablatura con notación rítmica">TAB+R</button>
+          <button class="vtbtn"        data-profile="1" title="Partitura y tablatura">TAB+♩</button>
+          <button class="vtbtn"        data-profile="2" title="Solo partitura">♩</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── BODY (sidebar + score) ──────────────── -->
+    <div class="body">
+
+      <!-- TRACKS SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-title">Pistas</span>
+          <button class="icon-btn" id="btnCloseSidebar" title="Cerrar panel">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+        </div>
+        <div class="track-list" id="trackList"></div>
+      </aside>
+
+      <!-- SCORE VIEWPORT (scrolled by alphaTab) -->
+      <div class="score-viewport" id="scoreViewport">
+        <div id="alphaTabEl" class="at-surface"></div>
+      </div>
+    </div>
+
+    <!-- ── TRANSPORT BAR ─────────────────────── -->
+    <footer class="transport">
+      <!-- Stop -->
+      <button class="tbtn" id="btnStop" title="Detener (S)">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+          <rect x="4" y="4" width="12" height="12" rx="2"/>
+        </svg>
+      </button>
+
+      <!-- Play/Pause -->
+      <button class="tbtn tbtn-main" id="btnPlayPause" title="Reproducir / Pausar (Espacio)">
+        <svg id="iconPlay"  viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+        <svg id="iconPause" viewBox="0 0 20 20" fill="currentColor" width="18" height="18" style="display:none;"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+      </button>
+
+      <!-- Progress -->
+      <span class="t-time" id="timeCurrent">0:00</span>
+      <div class="progress-wrap" id="progressTrack">
+        <div class="progress-bg"></div>
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-thumb" id="progressThumb"></div>
+      </div>
+      <span class="t-time" id="timeTotal">0:00</span>
+
+      <!-- Divider -->
+      <div class="t-divider"></div>
+
+      <!-- Speed -->
+      <div class="t-ctrl-group">
+        <span class="t-label">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+            <path fill-rule="evenodd" d="M8 14A6 6 0 108 2a6 6 0 000 12zm.75-9.25a.75.75 0 00-1.5 0v3.5a.75.75 0 00.22.53l2 2a.75.75 0 001.06-1.06L8.75 7.94V4.75z"/>
+          </svg>
+          Vel.
+        </span>
+        <input type="range" id="speedSlider" min="25" max="200" value="100" class="t-slider" />
+        <input type="number" id="speedInput" min="25" max="200" value="100" class="t-numbox" />
+        <span class="t-unit">%</span>
+      </div>
+
+      <!-- Divider -->
+      <div class="t-divider"></div>
+
+      <!-- Master Volume -->
+      <div class="t-ctrl-group">
+        <span class="t-label">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+            <path fill-rule="evenodd" d="M9.383 2.076A1 1 0 0110 3v10a1 1 0 01-1.707.707L4.586 10H2a1 1 0 01-1-1V7a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 010 1.414A6.971 6.971 0 0116 8a6.972 6.972 0 01-1.343 4.157 1 1 0 01-1.414-1.414A4.972 4.972 0 0014 8c0-1.382-.56-2.632-1.465-3.536a1 1 0 010-1.414 1 1 0 011.122 0z"/>
+          </svg>
+          Vol.
+        </span>
+        <input type="range" id="volumeSlider" min="0" max="150" value="100" class="t-slider" />
+        <input type="number" id="volumeInput" min="0" max="150" value="100" class="t-numbox" />
+        <span class="t-unit">%</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loadingText">Cargando partitura…</p>
+  </div>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
